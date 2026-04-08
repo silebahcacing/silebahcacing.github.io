@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Obat Cacing - SDN Ngadirejo 03</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #10b981;
+            --secondary: #059669;
+            --accent: #f43f5e;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #064e3b;
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #starsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(to bottom, #064e3b, #065f46, #022c22);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .shimmer-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .shimmer-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+            transform: rotate(30deg);
+            transition: all 0.6s ease;
+        }
+
+        .shimmer-btn:hover::after {
+            left: 120%;
+        }
+
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <canvas id="starsCanvas"></canvas>
+
+    <!-- Navigasi Atas -->
+    <nav class="flex items-center justify-between px-6 md:px-10 py-4 bg-black/20 backdrop-blur-xl border-b border-white/5 sticky top-0 z-50">
+        <div class="flex items-center gap-2 md:gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 shrink-0">
+                <i data-lucide="shield-check" class="h-6 w-6"></i>
+            </div>
+            <div>
+                <h1 class="text-[10px] md:text-xs font-black uppercase tracking-tight text-emerald-100 leading-none">BIAS DIGITAL</h1>
+                <p class="text-[8px] md:text-[9px] text-emerald-500/80 font-bold uppercase tracking-widest mt-1">Puskesmas Terintegrasi</p>
+            </div>
+        </div>
+        <button class="flex items-center gap-1.5 md:gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] font-bold shrink-0 uppercase tracking-tighter">
+            <i data-lucide="verified" class="h-3.5 w-3.5"></i>
+            <span class="inline uppercase">Aplikasi Resmi</span>
+        </button>
+    </nav>
+
+    <!-- Kontainer Utama -->
+    <div id="view-obat-cacing" class="view-section active animate-fade-up max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-4 md:py-8">
+        
+        <!-- Header Dashboard -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+            <div class="space-y-2">
+                <p class="text-emerald-500/80 font-bold uppercase tracking-[0.2em] text-[10px]">Selamat Datang di</p>
+                <h2 class="text-3xl md:text-5xl font-black text-emerald-50 tracking-tight leading-tight uppercase">Dashboard Informasi <span class="gradient-text">Obat Cacing</span></h2>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-400 text-sm font-medium">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="school" class="w-4 h-4 text-emerald-500/70"></i>
+                        <span class="font-bold text-emerald-200/90 uppercase tracking-tighter">SDN NGADIREJO 03</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span class="uppercase">TA 2025/2026</span>
+                    </div>
+                </div>
+            </div>
+            <button onclick="fetchSchedule()" class="shimmer-btn flex items-center justify-center gap-3 px-6 py-4 bg-white/5 border border-white/10 rounded-2xl text-emerald-100 font-bold text-sm shadow-xl hover:bg-white/10 transition-all active:scale-95 w-full lg:w-auto">
+                <i id="refresh-icon" data-lucide="refresh-cw" class="h-5 w-5 text-emerald-500/70"></i>
+                SINKRONKAN DATA
+            </button>
+        </div>
+
+        <!-- Grid Layout Utama -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
+            
+            <!-- KOLOM KIRI (Laporan & Edukasi) -->
+            <div class="lg:col-span-8 space-y-6 md:space-y-8">
+                
+                <!-- 1. Laporan Pelaksanaan (Green Card) -->
+                <div class="bg-[#f0fdf4] rounded-[2rem] md:rounded-[3rem] p-6 sm:p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 md:gap-14 border border-emerald-100 shadow-sm relative overflow-hidden">
+                    <!-- Progress Circle Container -->
+                    <div class="relative w-48 h-48 sm:w-56 md:w-64 p-4 flex items-center justify-center shrink-0 overflow-visible">
+                        <svg viewBox="0 0 120 120" class="w-full h-full transform -rotate-90 overflow-visible">
+                            <!-- Background Circle -->
+                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="transparent" class="text-emerald-100"/>
+                            <!-- Progress Circle (100%) -->
+                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="transparent" stroke-dasharray="327" stroke-dashoffset="0" stroke-linecap="round" class="text-emerald-500"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <!-- Font size diperkecil agar tidak tumpang tindih -->
+                            <span class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-800 tracking-tighter leading-none">100%</span>
+                            <span class="text-[9px] md:text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1">Tuntas</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 text-center md:text-left z-10">
+                        <div class="inline-block px-3 md:px-4 py-1.5 rounded-full bg-white text-emerald-600 text-[9px] md:text-[10px] font-bold uppercase tracking-widest mb-4 border border-emerald-100 shadow-sm">
+                            Tahap 1 • Selesai
+                        </div>
+                        <h3 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-emerald-900 leading-tight mb-4">Distribusi Obat Cacing Berhasil Dilaksanakan</h3>
+                        <p class="text-emerald-700/80 leading-relaxed text-xs sm:text-sm md:text-base italic mb-6">
+                            Seluruh siswa sasaran di <span class="font-bold text-emerald-900 uppercase">SDN NGADIREJO 03</span> telah mendapatkan perlindungan obat cacing secara lengkap. Data tervalidasi oleh sistem Puskesmas.
+                        </p>
+                        <div class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-100/50 border border-emerald-200 rounded-xl text-[10px] md:text-[11px] text-emerald-800 font-extrabold">
+                            <span class="text-base">📅</span>
+                            <span>PROGRAM INI DILAKSANAKAN RUTIN SEBANYAK 4 KALI DALAM SETAHUN.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Pengetahuan Obat Cacing -->
+                <div class="bg-white rounded-[2rem] md:rounded-[3rem] p-6 sm:p-8 md:p-10 border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="p-3 bg-blue-50 rounded-2xl text-blue-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">Pengetahuan Obat Cacing</h3>
+                            <p class="text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-widest mt-0.5">Informasi Medis & Kesehatan Anak</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                            <h4 class="font-bold text-blue-600 text-sm mb-2">Mengapa Sangat Penting?</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">Cacingan dapat menghambat penyerapan nutrisi. Program ini dilakukan 4 kali setahun agar anak terhindar dari anemia, lemas, dan stunting.</p>
+                        </div>
+                        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                            <h4 class="font-bold text-blue-600 text-sm mb-2">Aturan Pemberian</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">Diberikan secara massal di sekolah. Dianjurkan anak sudah sarapan sebelum minum obat untuk hasil yang efektif dan menghindari mual.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+                <!-- 1. Laporan Pelaksanaan (Glass Card) -->
+                <div class="glass-card p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 md:gap-14 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border-emerald-500/20 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-12 opacity-5">
+                        <i data-lucide="award" class="w-64 h-64 text-emerald-400"></i>
+                    </div>
+                    <!-- Progress Circle Container -->
+                    <div class="relative w-48 h-48 sm:w-56 md:w-64 p-4 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 120 120" class="w-full h-full transform -rotate-90">
+                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="12" fill="transparent" class="text-white/5"/>
+                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="12" fill="transparent" stroke-dasharray="327" stroke-dashoffset="0" stroke-linecap="round" class="text-emerald-500"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-3xl md:text-5xl font-black text-white tracking-tighter leading-none">100%</span>
+                            <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mt-1">Tuntas</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 text-center md:text-left z-10">
+                        <div class="inline-block px-4 py-1.5 rounded-full bg-white/5 text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-4 border border-emerald-400/20">
+                            Tahap 1 • Selesai
+                        </div>
+                        <h3 class="text-2xl md:text-4xl font-black text-white leading-tight mb-4 uppercase tracking-tight">Distribusi Obat Cacing Berhasil Dilaksanakan</h3>
+                        <p class="text-slate-300 leading-relaxed text-sm md:text-lg italic mb-6">
+                            Seluruh siswa sasaran di <strong class="text-white uppercase">SDN NGADIREJO 03</strong> telah mendapatkan perlindungan obat cacing secara lengkap. Data tervalidasi oleh sistem Puskesmas.
+                        </p>
+                        <div class="inline-flex items-center gap-3 px-5 py-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-[10px] md:text-xs text-emerald-400 font-black uppercase tracking-wide">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                            <span>PROGRAM INI DILAKSANAKAN RUTIN SEBANYAK 4 KALI DALAM SETAHUN.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Pengetahuan Obat Cacing -->
+                <div class="glass-card p-8 md:p-10 border-white/10 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="p-3 bg-emerald-500/10 rounded-2xl text-emerald-400">
+                            <i data-lucide="book-open" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-black text-emerald-50/90 tracking-tight uppercase">Pengetahuan Obat Cacing</h3>
+                            <p class="text-[10px] md:text-xs text-emerald-500/60 font-bold uppercase tracking-widest mt-0.5">Informasi Medis & Kesehatan Anak</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-white/5 rounded-[2rem] border border-white/10">
+                            <h4 class="font-black text-emerald-400 text-sm mb-3 uppercase tracking-wide">Mengapa Sangat Penting?</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed italic">Cacingan dapat menghambat penyerapan nutrisi. Program ini dilakukan 4 kali setahun agar anak terhindar dari anemia, lemas, dan stunting.</p>
+                        </div>
+                        <div class="p-6 bg-white/5 rounded-[2rem] border border-white/10">
+                            <h4 class="font-black text-emerald-400 text-sm mb-3 uppercase tracking-wide">Aturan Pemberian</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed italic">Diberikan secara massal di sekolah. Dianjurkan anak sudah sarapan sebelum minum obat untuk hasil yang efektif dan menghindari mual.</p>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- KOLOM KANAN (Agenda Mendatang) -->
+            <div class="lg:col-span-4 glass-card p-8 md:p-10 border-white/10 shadow-sm flex flex-col justify-between min-h-auto lg:min-h-[440px] gap-8 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent pointer-events-none"></div>
+                <div class="w-full relative z-10">
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="calendar" class="text-emerald-500/60 scroll-p-1 text-xl"></i>
+                            <h3 class="text-lg font-black text-emerald-50/90 tracking-tight uppercase">Agenda Mendatang</h3>
+                        </div>
+                        <span id="live-indicator" class="px-2.5 py-1 bg-emerald-600/80 text-white/90 text-[9px] font-black uppercase rounded-lg tracking-widest animate-pulse shadow-lg shadow-emerald-500/20">Live</span>
+                    </div>
+
+                    <div id="schedule-card" class="flex flex-col gap-5 p-8 rounded-[2.5rem] bg-white/5 border border-white/10 relative shadow-inner">
+                        <div class="text-center md:text-left">
+                            <h4 class="text-[10px] font-black text-emerald-600/60 uppercase tracking-widest mb-1 leading-none">Status Program</h4>
+                            <p id="sched-stage" class="text-2xl font-black text-emerald-400 uppercase tracking-tight">MEMUAT...</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-[2.5rem] p-8 text-center shadow-2xl shadow-emerald-900/40 space-y-4">
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-1 leading-none">Bulan</p>
+                                <p id="sched-month" class="text-3xl font-black uppercase tracking-tight">---</p>
+                            </div>
+                            
+                            <div class="flex items-center justify-center gap-4">
+                                <div class="h-px bg-white/10 flex-1"></div>
+                                <div class="w-2 h-2 rounded-full bg-white/20"></div>
+                                <div class="h-px bg-white/10 flex-1"></div>
+                            </div>
+                            
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 mb-1 leading-none">Tahun</p>
+                                <p id="sched-year" class="text-5xl font-black tracking-tighter leading-none text-white/90">----</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center pt-2">
+                            <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 leading-none">Sasaran Siswa</p>
+                            <span id="sched-target" class="text-[10px] font-black text-emerald-300 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-5 py-2.5 rounded-xl inline-block shadow-sm italic">
+                                MEMUAT...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="bukaHalaman('view-notifikasi')" class="shimmer-btn w-full bg-gradient-to-r from-emerald-600/90 to-teal-700/90 hover:from-emerald-500 hover:to-teal-600 text-emerald-50 font-bold py-6 rounded-[2rem] text-lg flex items-center justify-center gap-3 transition-all active:scale-95 shadow-xl shadow-emerald-900/20 uppercase tracking-tighter">
+                    <i data-lucide="bell" class="h-6 w-6"></i>
+                    Atur Pengingat
+                </button>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-slate-300 text-[8px] md:text-[10px] font-bold uppercase tracking-[0.4em]">
+            SDN Ngadirejo 03 &copy; 2026 - Digital Monitoring System
+        </footer>
+    </div>
+
+    <!-- VIEW: Form Notifikasi -->
+    <div id="view-notifikasi" class="view-section animate-fade-up max-w-4xl mx-auto px-4 md:px-8 py-10 md:py-20">
+        <div class="glass-card p-8 sm:p-10 md:p-16 shadow-2xl bg-white/5 border-white/10">
+            <button onclick="bukaHalaman('view-obat-cacing')" class="flex items-center gap-2 text-emerald-600/70 hover:text-emerald-400 transition-all mb-12 font-black group text-xs uppercase tracking-[0.2em]">
+                <span class="p-3 bg-white/5 rounded-2xl group-hover:bg-emerald-500/10 transition-colors border border-white/10">
+                    <i data-lucide="arrow-left" class="h-5 w-5"></i>
+                </span>
+                KEMBALI KE BERANDA
+            </button>
+
+            <h2 class="text-3xl md:text-5xl font-black text-emerald-50/90 mb-4 tracking-tight leading-none uppercase">Aktivasi <span class="gradient-text">Pengingat</span></h2>
+            <p class="text-slate-400 mb-16 text-sm md:text-xl italic font-medium">Data Anda aman dan terenkripsi di pusat data Puskesmas.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-16">
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-2">Nomor WhatsApp</label>
+                    <input id="input-wa" type="tel" placeholder="08123xxx" class="w-full px-8 py-6 bg-white/5 border-2 border-white/10 rounded-[2rem] focus:border-emerald-500 focus:bg-white/10 outline-none transition-all text-xl font-bold text-white placeholder:text-slate-700">
+                </div>
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black text-emerald-600/60 uppercase tracking-[0.3em] ml-2">Nama Lengkap Siswa</label>
+                    <input id="input-nama" type="text" placeholder="Nama Lengkap" class="w-full px-8 py-6 bg-white/5 border-2 border-white/10 rounded-[2rem] focus:border-emerald-500 focus:bg-white/10 outline-none transition-all text-xl font-bold text-emerald-100 placeholder:text-emerald-900/30">
+                </div>
+            </div>
+
+            <button id="btn-submit" onclick="simpanNotifikasi()" class="shimmer-btn w-full py-8 bg-gradient-to-r from-emerald-600/90 to-teal-700/90 hover:from-emerald-500 hover:to-teal-600 text-emerald-50 font-bold rounded-[2.5rem] text-xl md:text-2xl transition-all shadow-2xl shadow-emerald-900/40 flex items-center justify-center gap-4 uppercase tracking-tighter">
+                <span id="btn-text">KONFIRMASI PENDAFTARAN</span>
+                <div id="btn-loader" class="hidden animate-spin h-6 w-6 border-4 border-white border-t-transparent rounded-full"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Success -->
+    <div id="modal-success" class="fixed inset-0 bg-slate-900/80 backdrop-blur-2xl flex items-center justify-center p-4 z-[200] hidden">
+        <div class="glass-card bg-slate-900/50 border-white/10 p-12 md:p-24 w-full max-w-xl text-center shadow-2xl scale-95 animate-fade-up">
+            <div class="w-20 h-20 md:w-32 md:h-32 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center text-4xl md:text-6xl mx-auto mb-10 shadow-inner border border-emerald-500/20">
+                <i data-lucide="check"></i>
+            </div>
+            <h3 class="text-3xl md:text-5xl font-black text-white mb-6 uppercase tracking-tight">Berhasil!</h3>
+            <p class="text-sm md:text-xl text-slate-400 mb-12 leading-relaxed font-medium italic">Pengingat otomatis H-3 telah diaktifkan. Tunggu notifikasi dari sistem kami!</p>
+            <button onclick="tutupModal()" class="shimmer-btn w-full py-6 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-black rounded-[2rem] shadow-xl transition-all uppercase tracking-[0.2em] text-xs">Tutup Dialog</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+
+        // Stars Animation
+        function initStars() {
+            const canvas = document.getElementById('starsCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const stars = [];
+            for (let i = 0; i < 200; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 1.5,
+                    speed: Math.random() * 0.4 + 0.1,
+                    opacity: Math.random()
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                stars.forEach(star => {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    star.y += star.speed;
+                    if (star.y > height) star.y = -10;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+        initStars();
+
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx15bjFwSlKc3rWz3wibpKO_4GyEofy54XB6ODbkTwd-VzZWPDF3QsQMOAZISZMI7nM/exec"; 
+
+        async function fetchSchedule() {
+            const icon = document.getElementById('refresh-icon');
+            if (icon) icon.classList.add('animate-spin');
+            try {
+                const response = await fetch(SCRIPT_URL);
+                const data = await response.json();
+                renderSchedule(data);
+            } catch (error) {
+                console.error("Gagal sinkron data:", error);
+                // Data fallback jika offline
+                renderSchedule({tahap: "Tahap 2", bulan: "Mei", tahun: "2027", sasaran: "Kelas 1, 2, & 5"});
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        function renderSchedule(data) {
+            if (!data || data.status === "error") return;
+            
+            const tahap = data.tahap || data.Tahap || "Tahap --";
+            const bulan = data.bulan || data.Bulan || "BULAN";
+            const tahun = data.tahun || data.Tahun || "TAHUN";
+            const sasaran = data.sasaran || data.Sasaran || "SEMUA KELAS";
+
+            document.getElementById('sched-stage').innerText = tahap;
+            document.getElementById('sched-month').innerText = bulan;
+            document.getElementById('sched-year').innerText = tahun;
+            
+            const targetEl = document.getElementById('sched-target');
+            if (sasaran) {
+                targetEl.innerText = "KELAS " + sasaran.toString().replace(/\s/g, '');
+            }
+        }
+
+        async function simpanNotifikasi() {
+            const nama = document.getElementById('input-nama').value;
+            const wa = document.getElementById('input-wa').value;
+            if (!nama || !wa) return alert("Mohon isi nama dan nomor WA!");
+
+            const btnText = document.getElementById('btn-text');
+            const btnLoader = document.getElementById('btn-loader');
+            const btn = document.getElementById('btn-submit');
+            btnText.classList.add('hidden');
+            btnLoader.classList.remove('hidden');
+            btn.disabled = true;
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ namaSiswa: nama, whatsapp: wa })
+                });
+                document.getElementById('modal-success').classList.remove('hidden');
+            } catch (error) {
+                alert("Koneksi gagal. Silakan coba lagi.");
+            } finally {
+                btnText.classList.remove('hidden');
+                btnLoader.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        function bukaHalaman(pageId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function laporWhatsApp() {
+            const msg = encodeURIComponent("Halo Admin Puskesmas, anak saya murid SDN Ngadirejo 03 belum mendapatkan obat cacing periode ini. Mohon petunjuknya.");
+            window.open(`https://wa.me/6281234567890?text=${msg}`, '_blank');
+        }
+
+        function tutupModal() {
+            document.getElementById('modal-success').classList.add('hidden');
+            bukaHalaman('view-obat-cacing');
+        }
+
+        window.onload = fetchSchedule;
+    </script>
+</body>
+</html>
